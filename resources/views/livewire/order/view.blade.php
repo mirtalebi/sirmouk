@@ -36,7 +36,7 @@
 
 
     }
-    }'
+    }' class="-mx-3 w-[calc(100%+3rem)] max-w-7xl min-w-0 space-y-4 p-2 pb-24 sm:mx-auto sm:w-full sm:p-4 md:pb-0 lg:p-5"
     @basket-updated.window="console.log($event.detail.basket); tempBasket = (Array.isArray($event.detail.basket) ? Object.fromEntries($event.detail.basket) : $event.detail.basket);"
     @print-invoice-client.window="
         let customer = $event.detail.customer;
@@ -96,76 +96,83 @@
     ">
 
     <script src="/assets/js/num2persian.min.js"></script>
-    <div class="relative flex-1 overflow-hidden rounded-xl border border-neutral-200 p-3 mt-5">
-        <h3 class="text-xl font-bold">
+    <section class="min-w-0 rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4 dark:border-zinc-700 dark:bg-zinc-900">
+        <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 class="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
             @if ($invoice)
                 ویرایش فاکتور #{{ $invoice->id }}
             @else
                 ثبت فاکتور جدید
             @endif
-        </h3>
+                </h1>
+            </div>
+            @if ($invoice)
+                <span class="inline-flex w-fit items-center rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">حالت ویرایش</span>
+            @endif
+        </div>
 
-        <div class="grid xl:grid-cols-2 gap-5">
+        <div class="grid min-w-0 gap-3 xl:grid-cols-5">
 
-            <form class="">
+            <form class="order-2 min-w-0 rounded-2xl border border-zinc-200 p-3 sm:p-4 dark:border-zinc-700 xl:col-span-2 xl:order-1">
 
-                <div class="p-4">
-                    <table class="w-full text-right text-sm text-neutral-600">
-                        <thead class="border-b border-neutral-300 bg-neutral-50 text-sm text-neutral-900 ">
-                            <tr>
-                                <th scope="col" class="p-4">سرویس</th>
-                                <th scope="col" class="p-1">تعداد</th>
-                                <th scope="col" class="p-1">قیمت واحد</th>
-                                <th scope="col" class="p-4">قیمت کل</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-neutral-300 dark:divide-neutral-700">
-                            <template x-for="(rowValue, rowKey) in tempBasket">
-                                <tr>
-                                    <td class="p-4">
-                                        <div class="flex w-max items-center gap-2 text-start">
-                                            <img class="size-10 rounded-full object-cover"
-                                                src="https://www.pngmart.com/files/23/Food-Icon-PNG-Pic.png" />
-                                            <div class="flex flex-col">
-                                                <span class="text-neutral-900" x-text="getProduct(rowKey).name"></span>
-                                                <span class="text-sm text-neutral-600 opacity-85">
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="p-1" x-text="rowValue"></td>
-                                    <td class="p-1" x-text="getProduct(rowKey).price"></td>
-                                    <td class="p-4 font-bold text-black" x-text="rowValue * getProduct(rowKey).price">
-                                    </td>
-                                </tr>
-                            </template>
-                            @php $sumPrice = 0 @endphp
-
-                            <tr>
-                                <td class="p-4">
-                                </td>
-                                <td class="p-1"></td>
-                                <td class="p-1 font-bold">مبلغ بسته بندی</td>
-                                <td class="p-4 font-bold text-black text-lg">
-                                    <span x-text="getSumPackaging()"></span> <span class="text-xs">تومان</span>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td class="p-4">
-                                </td>
-                                <td class="p-1"></td>
-                                <td class="p-1 font-bold">مبلغ کل</td>
-                                <td class="p-4 font-bold text-black text-lg">
-                                    <span x-text="getSumTempBasket()"></span> <span class="text-xs">تومان</span>
-                                </td>
-                            </tr>
-
-                        </tbody>
-                    </table>
+                <div id="order-basket" class="mb-3 scroll-mt-24">
+                    <div class="mb-2 flex items-center justify-between gap-3">
+                        <h2 class="font-bold text-zinc-900 dark:text-white">سبد سفارش</h2>
+                        <span class="rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300" x-text="Object.values(tempBasket).reduce((total, count) => total + count, 0) + ' قلم'"></span>
+                    </div>
+                    <template x-if="Object.keys(tempBasket).length === 0">
+                        <div class="rounded-xl border border-dashed border-zinc-300 px-3 py-3 text-center text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
+                            سبد سفارش خالی است
+                        </div>
+                    </template>
+                    <div class="space-y-2">
+                        <template x-for="(rowValue, rowKey) in tempBasket" :key="rowKey">
+                            <div class="flex min-w-0 items-center gap-2 rounded-xl bg-zinc-50 p-2 dark:bg-zinc-800/70">
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate text-sm font-semibold text-zinc-900 dark:text-white" x-text="getProduct(rowKey).name"></p>
+                                    <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400"><span x-text="Number(getProduct(rowKey).price).toLocaleString()"></span> تومان</p>
+                                </div>
+                                <div class="flex shrink-0 items-center gap-2">
+                                    <button type="button" @click="removeFromBasket(rowKey)" class="flex size-9 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 transition hover:border-red-200 hover:text-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 dark:border-zinc-600 dark:bg-zinc-700 dark:text-white" :aria-label="'کاهش تعداد ' + getProduct(rowKey).name">
+                                        <span aria-hidden="true">−</span>
+                                    </button>
+                                    <span class="min-w-5 text-center text-sm font-bold tabular-nums text-zinc-900 dark:text-white" x-text="rowValue"></span>
+                                    <button type="button" @click="addToBasket(rowKey)" class="flex size-9 items-center justify-center rounded-lg bg-emerald-700 text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600" :aria-label="'افزایش تعداد ' + getProduct(rowKey).name">
+                                        <span aria-hidden="true">+</span>
+                                    </button>
+                                </div>
+                                <p class="hidden shrink-0 text-sm font-bold tabular-nums text-zinc-900 sm:block dark:text-white">
+                                    <span x-text="(rowValue * getProduct(rowKey).price).toLocaleString()"></span>
+                                    <span class="text-xs font-normal text-zinc-500 dark:text-zinc-400">تومان</span>
+                                </p>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="mt-3 space-y-2 border-t border-zinc-200 pt-3 dark:border-zinc-700">
+                        <div class="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-300">
+                            <span>بسته‌بندی</span>
+                            <span><span x-text="getSumPackaging().toLocaleString()"></span> تومان</span>
+                        </div>
+                        <div class="flex items-center justify-between text-base font-bold text-zinc-900 dark:text-white">
+                            <span>جمع سفارش</span>
+                            <span><span x-text="getSumTempBasket().toLocaleString()"></span> تومان</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
+                <details
+                    x-data="{ expanded: window.matchMedia('(min-width: 768px)').matches || @json(isset($invoice) || $errors->any()) }"
+                    x-bind:open="expanded" x-on:toggle="expanded = $el.open"
+                    class="group border-t border-zinc-200 pt-2 dark:border-zinc-700">
+                    <summary class="mb-3 flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl border border-zinc-200 px-3 py-2 text-sm font-semibold text-zinc-800 marker:hidden md:hidden dark:border-zinc-700 dark:text-zinc-100">
+                        <span>اطلاعات تکمیلی <span class="font-normal text-zinc-500 dark:text-zinc-400">(مشتری، پیک و تخفیف)</span></span>
+                        <svg class="size-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M5.22 7.47a.75.75 0 0 1 1.06 0L10 11.19l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+                        </svg>
+                    </summary>
+                    <div class="space-y-3">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div class="mb-3">
                         <label for="mobile" class="block mb-2 text-sm font-medium text-gray-900">شماره
                             تلفن</label>
@@ -216,7 +223,7 @@
                         @enderror
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div class="mb-3" x-data="{
                         realValue: @entangle('courierPrice'),
                         formatted: '',
@@ -292,7 +299,7 @@
                         @enderror
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div class="mb-3" x-data="{
                         realValue: @entangle('addedPackagingPrice'),
                         formatted: '',
@@ -331,9 +338,9 @@
                         @enderror
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div wire:loading.remove wire:target="findUser"
-                        class="flex items-end col-span-2 gap-2 w-full justify-center">
+                        class="flex items-end gap-2 w-full justify-center sm:col-span-2">
                         @if (empty($add_address))
                             <div class="relative flex w-full flex-col gap-1 text-neutral-600 dark:text-neutral-300">
                                 <label for="os" class="w-fit pl-0.5 text-sm">آدرس</label>
@@ -388,92 +395,79 @@
                 <div>
 
                 </div>
+                    </div>
+                </details>
 
-                <div class="flex gap-2 items-end justify-center">
+                <div class="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
                     @if ($invoice)
                         <button type="button" wire:click="cancelEditingInvoice"
-                            class="text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center mt-2">
+                            class="w-full rounded-xl bg-red-700 px-5 py-3 text-center text-sm font-medium text-white transition hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 sm:w-auto">
                             لغو ویرایش فاکتور
                         </button>
                     @endif
                     <button type="button" wire:click="saveInvoice(tempBasket)"
-                        class="text-white mt-4 bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">
+                        class="w-full rounded-xl bg-emerald-700 px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:order-1 sm:w-auto">
                         @if ($invoice)
                             ویرایش فاکتور #{{ $invoice->id }}
                         @else
                             ثبت فاکتور جدید
                         @endif
                     </button>
-                    <div class="flex gap-2 items-center rounded-sm dark:border-gray-700 border p-2 text-green-700">
+                    <label class="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-200 px-3 py-2 text-sm font-semibold text-emerald-800 dark:border-emerald-900 dark:text-emerald-300 sm:w-auto">
                         <input wire:model="snap" id="snap" type="checkbox" value=""
                             name="bordered-checkbox"
-                            class="w-6 h-6 text-green-700 bg-green-700 border-gray-300 rounded-sm">
-                        <label for="snap" class="font-bold">اسنپ</label>
-                        <label for="snap">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                viewBox="0 0 24 24" class="size-8 text-green-700">
-                                <path fill="currentColor" fill-rule="evenodd"
-                                    d="M1 3a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v5h4a5 5 0 0 1 5 5v4a3 3 0 0 1-2.129 2.872a3 3 0 0 1-5.7.128H8.83a3 3 0 0 1-5.7-.128A3 3 0 0 1 1 17v-4h6a1 1 0 1 0 0-2H1V9h4a1 1 0 0 0 0-2H1zm13 15h1.171a3 3 0 0 1 5.536-.293A1 1 0 0 0 21 17v-4a3 3 0 0 0-3-3h-4zm-7 1a1 1 0 1 0-2 0a1 1 0 0 0 2 0m10.293-.707A1 1 0 0 0 17 19a1 1 0 1 0 .293-.707"
-                                    clip-rule="evenodd" />
-                            </svg>
-                        </label>
-                    </div>
+                            class="size-5 rounded border-zinc-300 text-emerald-700 focus:ring-emerald-600">
+                        اسنپ‌فود
+                    </label>
                 </div>
             </form>
 
-            <form class="">
-                <div x-data="{ selectedTab: '{{ $categories->first()->id }}' }" class="w-full">
+            <form class="order-1 min-w-0 rounded-2xl border border-zinc-200 p-3 sm:p-4 dark:border-zinc-700 xl:col-span-3 xl:order-2">
+                <div class="mb-3">
+                    <h2 class="font-bold text-zinc-900 dark:text-white">انتخاب محصولات</h2>
+                </div>
+                <div x-data="{ selectedTab: '{{ $categories->first()?->id ?? '' }}' }" class="w-full min-w-0">
                     <div x-on:keydown.right.prevent="$focus.wrap().next()"
                         x-on:keydown.left.prevent="$focus.wrap().previous()"
-                        class="flex gap-2 overflow-x-auto border-b border-neutral-300 dark:border-neutral-700"
+                        class="flex gap-1 overflow-x-auto border-b border-zinc-200 dark:border-zinc-700"
                         role="tablist" aria-label="tab options">
                         @forelse($categories as $category)
                             <button x-on:click="selectedTab = '{{ $category->id }}'"
                                 x-bind:aria-selected="selectedTab === '{{ $category->id }}'"
                                 x-bind:tabindex="selectedTab === '{{ $category->id }}' ? '0' : '-1'"
                                 x-bind:class="selectedTab === '{{ $category->id }}' ?
-                                    'font-bold text-black border-b-2 border-black dark:border-white dark:text-white' :
-                                    'text-neutral-600 font-medium dark:text-neutral-300 dark:hover:border-b-neutral-300 dark:hover:text-white hover:border-b-2 hover:border-b-neutral-800 hover:text-neutral-900'"
-                                class="h-min px-4 py-2 text-sm" type="button" role="tab"
-                                aria-controls="tabpanelGroups">{{ $category->name }}</button>
+                                    'border-emerald-700 text-emerald-800 dark:border-emerald-400 dark:text-emerald-300' :
+                                    'border-transparent text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white'"
+                                class="min-h-11 shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition" type="button" role="tab"
+                                aria-controls="tabpanel-{{ $category->id }}">{{ $category->name }}</button>
                         @empty
+                            <p class="py-4 text-sm text-zinc-500">دسته‌بندی محصولی ثبت نشده است.</p>
                         @endforelse
                     </div>
-                    <div class="px-2 py-4 text-neutral-600 dark:text-neutral-300">
+                    <div class="py-3 text-zinc-600 dark:text-zinc-300">
                         @forelse($categories as $category)
                             <div x-cloak x-show="selectedTab === '{{ $category->id }}'"
-                                class="grid grid-cols-2 xl:grid-cols-3 gap-2" id="tabpanelGroups" role="tabpanel"
+                                class="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3" id="tabpanel-{{ $category->id }}" role="tabpanel"
                                 aria-label="groups">
                                 @foreach ($category->products as $product)
-                                    <div>
-                                        <label for="bedrooms-input" class="sr-only">{{ $product->name }}</label>
-                                        <div class="relative flex items-center mb-2">
-                                            <button type="button" @click="removeFromBasket('{{ $product->id }}')"
-                                                class="bg-gray-100 dark:bg-gray-700 dark:hover:bg-gray-600 dark:border-gray-600 hover:bg-gray-200 border border-gray-300 rounded-s-lg p-3 h-11 focus:ring-gray-100 dark:focus:ring-gray-700 focus:ring-2 focus:outline-none">
-                                                <svg class="w-3 h-3 text-gray-900 dark:text-white" aria-hidden="true"
-                                                    xmlns="http://www.w3.org/2000/svg" fill="none"
-                                                    viewBox="0 0 18 2">
-                                                    <path stroke="currentColor" stroke-linecap="round"
-                                                        stroke-linejoin="round" stroke-width="2" d="M1 1h16" />
-                                                </svg>
-                                            </button>
-                                            <input type="text" id="bedrooms-input"
-                                                class="bg-gray-50 border-x-0 border-gray-300 h-11 font-medium text-center text-gray-900 text-sm focus:ring-blue-500 focus:border-blue-500 block w-full"
-                                                placeholder="" value="{{ $product->name }}" required />
-
-                                            <button type="button" @click="addToBasket('{{ $product->id }}')"
-                                                class="bg-gray-100 hover:bg-gray-200 border border-gray-300 rounded-e-lg p-3 h-11 focus:ring-gray-100 focus:ring-2 focus:outline-none">
-                                                <svg class="w-3 h-3 text-gray-900 dark:text-white" aria-hidden="true"
-                                                    xmlns="http://www.w3.org/2000/svg" fill="none"
-                                                    viewBox="0 0 18 18">
-                                                    <path stroke="currentColor" stroke-linecap="round"
-                                                        stroke-linejoin="round" stroke-width="2" d="M9 1v16M1 9h16" />
-                                                </svg>
-                                            </button>
+                                    <div class="flex min-w-0 flex-col justify-between rounded-xl border border-zinc-200 bg-white p-2 transition hover:border-emerald-300 hover:shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-emerald-800">
+                                        <div class="mb-2 flex min-w-0 items-start justify-between gap-2">
+                                            <div class="min-w-0">
+                                                <h3 class="truncate text-sm font-semibold text-zinc-900 dark:text-white">{{ $product->name }}</h3>
+                                                <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ number_format($product->price) }} تومان</p>
+                                            </div>
+                                            <span x-show="tempBasket['{{ $product->id }}']" x-cloak
+                                                class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                                                x-text="tempBasket['{{ $product->id }}']"></span>
                                         </div>
+                                        <button type="button" @click="addToBasket('{{ $product->id }}')"
+                                            aria-label="افزودن {{ $product->name }} به سفارش"
+                                            class="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950">
+                                            <span aria-hidden="true" class="text-lg leading-none">+</span>
+                                            افزودن
+                                        </button>
                                     </div>
                                 @endforeach
-
                             </div>
                         @empty
                         @endforelse
@@ -481,11 +475,32 @@
                 </div>
             </form>
         </div>
+    </section>
+
+    <div x-cloak x-show="Object.keys(tempBasket).length > 0" x-transition.opacity
+        class="fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/95 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur md:hidden dark:border-zinc-700 dark:bg-zinc-900/95">
+        <div class="mx-auto flex max-w-lg items-center justify-between gap-3">
+            <div class="min-w-0" aria-live="polite">
+                <p class="text-xs text-zinc-500 dark:text-zinc-400"
+                    x-text="Object.values(tempBasket).reduce((total, count) => total + count, 0) + ' قلم در سبد'"></p>
+                <p class="mt-0.5 truncate text-sm font-bold tabular-nums text-zinc-900 dark:text-white">
+                    <span x-text="getSumTempBasket().toLocaleString()"></span>
+                    <span class="text-xs font-normal text-zinc-500 dark:text-zinc-400">تومان</span>
+                </p>
+            </div>
+            <button type="button" @click="document.getElementById('order-basket').scrollIntoView({ behavior: 'smooth', block: 'center' })"
+                class="min-h-11 shrink-0 rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                ادامه سفارش
+            </button>
+        </div>
     </div>
 
-    <div class="relative flex-1 overflow-hidden rounded-xl border border-neutral-200 p-3 mt-2">
+    <section class="min-w-0 rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm sm:p-4 dark:border-zinc-700 dark:bg-zinc-900">
 
-        <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="mb-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-zinc-900 dark:text-white">سفارش‌های اخیر</h2>
+            </div>
             <div class="relative w-full sm:max-w-xs">
                 <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-neutral-400">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
@@ -510,33 +525,101 @@
 
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="grid gap-2 md:hidden">
+            @forelse ($invoices as $invoice)
+                @php
+                    $customerName = $invoice->user?->name ?? ($invoice->snap_user_credentials['username'] ?? 'مشتری');
+                    $customerMobile = $invoice->user?->mobile ?? ($invoice->snap_user_credentials['mobile'] ?? '');
+                @endphp
+                <article wire:key="mobile-invoice-{{ $invoice->id }}" class="rounded-xl border border-zinc-200 p-3 dark:border-zinc-700">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-zinc-900 dark:text-white">فاکتور #{{ $invoice->id }}</h3>
+                            <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ $invoice->getCreatedAtDate() }}</p>
+                        </div>
+                        @if ($invoice->is_snap)
+                            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">اسنپ‌فود</span>
+                        @elseif($invoice->paid_amount == 0)
+                            <span class="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">پرداخت‌نشده</span>
+                        @elseif($invoice->total_price > $invoice->paid_amount)
+                            <span class="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-800 dark:bg-orange-950/50 dark:text-orange-300">پرداخت ناقص</span>
+                        @else
+                            <span class="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">تسویه‌شده</span>
+                        @endif
+                    </div>
+                    <div class="mt-3 grid grid-cols-2 gap-2 text-sm">
+                        <div class="min-w-0">
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">مشتری</p>
+                            <p class="mt-1 truncate font-medium text-zinc-800 dark:text-zinc-100">{{ $customerName }}</p>
+                        </div>
+                        <div class="min-w-0 text-left" dir="ltr">
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">تلفن</p>
+                            <p class="mt-1 truncate font-medium text-zinc-800 dark:text-zinc-100">{{ $customerMobile ?: '—' }}</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2 dark:border-zinc-800">
+                        <span class="text-sm text-zinc-500 dark:text-zinc-400">مبلغ کل</span>
+                        <span class="font-bold tabular-nums text-zinc-900 dark:text-white">{{ number_format($invoice->total_price) }} <span class="text-xs font-normal text-zinc-500">تومان</span></span>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                        <a href="{{ route('invoice.view', ['invoiceId' => $invoice->id, 'secretKey' => $invoice->url_secret]) }}"
+                            class="inline-flex min-h-10 items-center justify-center rounded-lg border border-zinc-200 px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">فاکتور</a>
+                        <button type="button" wire:click="printInvoice({{ $invoice->id }})"
+                            class="inline-flex min-h-10 items-center justify-center rounded-lg border border-zinc-200 px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">چاپ</button>
+                        <button type="button" wire:click="showPreview({{ $invoice->id }})"
+                            class="inline-flex min-h-10 items-center justify-center rounded-lg border border-zinc-200 px-3 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">جزئیات</button>
+                        @if ($invoice->created_at->isToday() || Auth::user()->hasRole('admin'))
+                            <button type="button" wire:click="editInvoice({{ $invoice->id }})"
+                                class="inline-flex min-h-10 items-center justify-center rounded-lg border border-amber-200 px-3 text-xs font-medium text-amber-800 hover:bg-amber-50 dark:border-amber-900 dark:text-amber-300">ویرایش</button>
+                        @endif
+                        @if (!$invoice->is_snap)
+                            <button type="button" wire:click="showPayment({{ $invoice->id }})"
+                                class="inline-flex min-h-10 items-center justify-center rounded-lg bg-emerald-700 px-3 text-xs font-semibold text-white transition hover:bg-emerald-800">
+                                @if ($invoice->paid_amount == 0)
+                                    ثبت پرداخت
+                                @elseif($invoice->total_price > $invoice->paid_amount)
+                                    تکمیل پرداخت
+                                @else
+                                    پرداخت‌ها
+                                @endif
+                            </button>
+                        @endif
+                    </div>
+                </article>
+            @empty
+                <div class="rounded-xl border border-dashed border-zinc-300 px-3 py-6 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+                    هیچ فاکتوری با این مشخصات پیدا نشد.
+                </div>
+            @endforelse
+        </div>
+
+        <div class="hidden overflow-x-auto md:block">
             <table class="w-full text-right text-sm text-neutral-600">
                 <thead class="border-b border-neutral-300 bg-neutral-50 text-sm text-neutral-900">
                     <tr>
-                        <th scope="col" class="p-4">شماره فاکتور</th>
-                        <th scope="col" class="p-4">نام مشتری</th>
-                        <th scope="col" class="p-4">شماره تلفن</th>
-                        <th scope="col" class="p-4">تاریخ ثبت</th>
-                        <th scope="col" class="p-4">مبلغ کل</th>
-                        <th scope="col" class="p-4">عملیات</th>
+                        <th scope="col" class="p-3">شماره فاکتور</th>
+                        <th scope="col" class="p-3">نام مشتری</th>
+                        <th scope="col" class="p-3">شماره تلفن</th>
+                        <th scope="col" class="p-3">تاریخ ثبت</th>
+                        <th scope="col" class="p-3">مبلغ کل</th>
+                        <th scope="col" class="p-3">عملیات</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-neutral-300 dark:divide-neutral-700">
                     @forelse ($invoices as $invoice)
                         <tr wire:key="invoice-{{ $invoice->id }}" class="hover:bg-neutral-50 transition-colors">
-                            <td class="p-4">{{ $invoice->id }}</td>
-                            <td class="p-4">
+                            <td class="p-3">{{ $invoice->id }}</td>
+                            <td class="p-3">
                                 {{ $invoice->user?->name ?? ($invoice->snap_user_credentials['username'] ?? '') }}
                             </td>
-                            <td class="p-4 text-right">
+                            <td class="p-3 text-right">
                                 {{ $invoice->user?->mobile ?? ($invoice->snap_user_credentials['mobile'] ?? '') }}
                             </td>
-                            <td class="p-4">{{ $invoice->getCreatedAtDate() }}</td>
-                            <td class="p-4 font-bold text-black">
+                            <td class="p-3">{{ $invoice->getCreatedAtDate() }}</td>
+                            <td class="p-3 font-bold text-black">
                                 {{ number_format($invoice->total_price) }} تومان
                             </td>
-                            <td class="p-4">
+                            <td class="p-3">
                                 <div class="flex items-center gap-2">
                                     <a href="{{ route('invoice.view', ['invoiceId' => $invoice->id, 'secretKey' => $invoice->url_secret]) }}"
                                         class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 bg-white text-blue-600 shadow-sm transition hover:border-blue-300 hover:bg-blue-50"
@@ -633,12 +716,12 @@
                     @endforelse
                 </tbody>
             </table>
-
-            <div class="flex justify-center mt-5">
-                {{ $invoices->links() }}
-            </div>
         </div>
-    </div>
+
+        <div class="mt-5 flex justify-center">
+            {{ $invoices->links() }}
+        </div>
+    </section>
 
     @if ($showModal)
         <div x-data="{
@@ -671,130 +754,104 @@
         }">
             <div x-cloak x-show="modalIsOpen" x-transition.opacity.duration.200ms x-trap.inert.noscroll="modalIsOpen"
                 x-on:keydown.esc.window="modalIsOpen = false" x-on:click.self="modalIsOpen = false"
-                class="fixed inset-0 z-30 flex items-end justify-center bg-black/20 p-4 pb-8 backdrop-blur-md sm:items-center lg:p-8"
+                class="fixed inset-0 z-30 flex items-end justify-center overflow-y-auto bg-black/30 p-3 backdrop-blur-sm sm:items-center sm:p-6"
                 role="dialog" aria-modal="true" aria-labelledby="defaultModalTitle">
                 <!-- Modal Dialog -->
-                <div class="bg-slate-100 w-10/12 p-4 rounded-xl">
-                    <div class="flex px-3 mt-5">
-                        <h3 class="text-xl grow font-bold">پرداختی ها </h3>
+                <div class="my-auto max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-3 shadow-2xl sm:p-6 dark:bg-zinc-900">
+                    <div class="sticky top-0 z-10 -mx-3 -mt-3 flex items-center gap-3 border-b border-zinc-200 bg-white px-3 pb-4 pt-3 dark:border-zinc-700 dark:bg-zinc-900 sm:-mx-6 sm:-mt-6 sm:px-6 sm:pt-6">
+                        <div class="min-w-0 flex-1">
+                            <h3 id="defaultModalTitle" class="text-lg font-bold text-zinc-900 dark:text-white">مدیریت پرداخت</h3>
+                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">ثبت دریافتی‌ها و بررسی مانده فاکتور</p>
+                        </div>
                         <button type="button" wire:click="addPayment"
-                            class="text-white bg-green-700 hover:bg-green-800 rounded-lg text-sm px-5 py-2.5 text-center {{ $invoice_price <= 0 ? 'hidden' : '' }}">
-                            افزودن</button>
-                        <span>
-                        </span>
+                            class="min-h-10 shrink-0 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 {{ $invoice_price <= 0 ? 'hidden' : '' }}">
+                            افزودن پرداخت
+                        </button>
+                        <button type="button" x-on:click="modalIsOpen = false"
+                            class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                            aria-label="بستن پنجره">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18" />
+                            </svg>
+                        </button>
                     </div>
-                    <div class="p-4">
-                        <table class="w-full text-right text-sm text-neutral-600 dark:text-neutral-300">
-                            <thead
-                                class="border-b border-neutral-300 bg-neutral-50 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
-                                <tr>
-                                    <th scope="col" class="p-4">حساب</th>
-                                    <th scope="col" class="p-4">تاریخ</th>
-                                    <th scope="col" class="p-4">مبلغ</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-neutral-300 dark:divide-neutral-700">
-                                @php $sumPrice = 0 @endphp
-                                @foreach ($payments as $payment)
-                                    <tr>
-                                        <td class="">
-                                            <select id="countries" wire:model.defer="account"
-                                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
-                                                @foreach (\App\Models\Account::all() as $account)
-                                                    <option value="{{ $account->id }}">
-                                                        {{ $account->name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </td>
-                                        <td class="p-4">
-                                            <input type="text" data-jdp class=" border-2 rounded p-2"
-                                                placeholder="تاریخ شمسی" wire:model="j_date" />
-                                        </td>
-                                        <td class="p-4">
-                                            <input type="text" id="mobile" x-model="formatted"
-                                                @input="formatNumber($event.target.value)"
-                                                class="shadow-xs bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 "
-                                                placeholder="مبلغ به تومان" />
-                                            <input type="text" id="mobile" x-model="realValue" class="hidden"
-                                                placeholder="مبلغ به تومان" />
-                                            <p x-text="num2persian(formatted) + ' تومان'" class="mt-1"></p>
-                                        </td>
-                                        <td class="p-4">
-                                            <div class="flex gap-4">
-                                                <div class="inline-flex">
-                                                    <button type="button" wire:click="savePayment"
-                                                        class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center">
-                                                        ثبت
-                                                    </button>
-                                                </div>
+                    <div class="space-y-4 py-4">
+                        @foreach ($payments as $payment)
+                            <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                                <h4 class="mb-4 font-semibold text-zinc-900 dark:text-white">ثبت دریافتی</h4>
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <div class="sm:col-span-2">
+                                        <label for="payment-account-{{ $loop->index }}" class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-200">حساب دریافت</label>
+                                        <select id="payment-account-{{ $loop->index }}" wire:model.defer="account"
+                                            class="w-full rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-zinc-600 dark:bg-zinc-800 dark:text-white">
+                                            @foreach (\App\Models\Account::all() as $account)
+                                                <option value="{{ $account->id }}">{{ $account->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="payment-date-{{ $loop->index }}" class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-200">تاریخ</label>
+                                        <input id="payment-date-{{ $loop->index }}" type="text" data-jdp
+                                            class="w-full rounded-lg border border-zinc-300 bg-white p-3 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white"
+                                            placeholder="تاریخ شمسی" wire:model="j_date" />
+                                    </div>
+                                    <div>
+                                        <label for="payment-amount-{{ $loop->index }}" class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-200">مبلغ به تومان</label>
+                                        <input id="payment-amount-{{ $loop->index }}" type="text" x-model="formatted"
+                                            @input="formatNumber($event.target.value)"
+                                            class="w-full rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-900 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-zinc-600 dark:bg-zinc-800 dark:text-white"
+                                            placeholder="مبلغ به تومان" />
+                                        <input type="hidden" x-model="realValue" />
+                                        <p x-text="num2persian(formatted) + ' تومان'" class="mt-1 text-xs text-zinc-500 dark:text-zinc-400"></p>
+                                    </div>
+                                </div>
+                                <button type="button" wire:click="savePayment"
+                                    class="mt-4 min-h-11 w-full rounded-lg bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 sm:w-auto">
+                                    ثبت پرداخت
+                                </button>
+                            </div>
+                        @endforeach
+
+                        @if (session()->has('error'))
+                            <div class="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">{{ session('error') }}</div>
+                        @endif
+                        @error('account')
+                            <div class="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">{{ $message }}</div>
+                        @enderror
+                        @error('j_date')
+                            <div class="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">{{ $message }}</div>
+                        @enderror
+                        @error('amount')
+                            <div class="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">{{ $message }}</div>
+                        @enderror
+
+                        @if ($transactions->isNotEmpty())
+                            <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                                <h4 class="mb-3 font-semibold text-zinc-900 dark:text-white">تراکنش‌های ثبت‌شده</h4>
+                                <div class="space-y-2">
+                                    @foreach ($transactions as $transaction)
+                                        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-800/70">
+                                            <div>
+                                                <p class="font-medium text-zinc-800 dark:text-zinc-100">{{ $transaction->account->name }}</p>
+                                                <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ \App\Common\Jalalian::fromDateTime($transaction->transaction_date)->format('%d %B %Y') }}</p>
                                             </div>
+                                            <p class="font-semibold tabular-nums text-zinc-900 dark:text-white">{{ number_format($transaction->amount) }} تومان</p>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
 
-                                        </td>
-                                        @php $sumPrice += $payment->price @endphp
-                                    </tr>
-                                    @if (session()->has('error'))
-                                        <div class="bg-red-200 text-red-800 p-2 rounded">
-                                            {{ session('error') }}
-                                        </div>
-                                    @endif
-                                    @error('account')
-                                        <div class="bg-red-200 text-red-800 p-2 rounded">
-                                            {{ $message }}
-                                        </div>
-                                    @enderror
-                                    @error('j_date')
-                                        <div class="bg-red-200 text-red-800 p-2 rounded">
-                                            {{ $message }}
-                                        </div>
-                                    @enderror
-                                    @error('amount')
-                                        <div class="bg-red-200 text-red-800 p-2 rounded">
-                                            {{ $message }}
-                                        </div>
-                                    @enderror
-                                @endforeach
-                                @foreach ($transactions as $transaction)
-                                    <tr>
-                                        <td class="">
-                                            <select id="countries"
-                                                class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
-                                                disabled>
-                                                <option>{{ $transaction->account->name }}</option>
-                                            </select>
-                                        </td>
-                                        <td class="p-4">
-                                            <input
-                                                value="{{ \App\Common\Jalalian::fromDateTime($transaction->transaction_date)->format('%d %B %Y') }}"
-                                                class=" border-2 rounded p-2" disabled>
-                                        </td>
-                                        <td class="p-4">
-                                            <input
-                                                class="shadow-xs bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 "
-                                                placeholder="مبلغ به تومان"
-                                                value="{{ number_format($transaction->amount) }}" required disabled />
-                                        </td>
-
-                                    </tr>
-                                    @php $sumPrice += $transaction->amount @endphp
-                                @endforeach
-
-                                <tr>
-                                    <td class="p-4 font-bold">جمع پرداختی</td>
-                                    <td class="p-4"></td>
-                                    <td class="p-4 font-bold text-black text-lg">
-                                        <span class="text-xs">{{ number_format($paid_amount) }} تومان</span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="p-4 font-bold">مبلغ مانده</td>
-                                    <td class="p-4"></td>
-                                    <td class="p-4 font-bold text-black text-lg">
-                                        <span class="text-xs">{{ number_format($invoice_price) }}</span>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <div class="flex items-center justify-between rounded-xl bg-emerald-50 p-4 text-sm dark:bg-emerald-950/40">
+                                <span class="font-medium text-emerald-900 dark:text-emerald-200">جمع پرداختی</span>
+                                <span class="font-bold tabular-nums text-emerald-900 dark:text-emerald-100">{{ number_format($paid_amount) }} تومان</span>
+                            </div>
+                            <div class="flex items-center justify-between rounded-xl bg-amber-50 p-4 text-sm dark:bg-amber-950/40">
+                                <span class="font-medium text-amber-900 dark:text-amber-200">مبلغ مانده</span>
+                                <span class="font-bold tabular-nums text-amber-900 dark:text-amber-100">{{ number_format($invoice_price) }} تومان</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -805,10 +862,10 @@
         <div x-data="{ modalIsOpen: @entangle('showPreviewModal') }">
             <div x-cloak x-show="modalIsOpen" x-transition.opacity.duration.200ms x-trap.inert.noscroll="modalIsOpen"
                 x-on:keydown.esc.window="$wire.call('closePreview')" x-on:click.self="$wire.call('closePreview')"
-                class="fixed inset-0 z-40 flex items-end justify-center bg-black/20 p-4 pb-8 backdrop-blur-md sm:items-center lg:p-8"
+                class="fixed inset-0 z-40 flex items-end justify-center overflow-y-auto bg-black/30 p-3 backdrop-blur-sm sm:items-center sm:p-6"
                 role="dialog" aria-modal="true" aria-labelledby="previewModalTitle">
-                <div class="w-full max-w-3xl overflow-hidden rounded-3xl bg-white shadow-xl">
-                    <div class="flex items-center justify-between border-b px-6 py-4">
+                <div class="my-auto max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-xl">
+                    <div class="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-4 py-4 sm:px-6 dark:bg-zinc-900">
                         <div>
                             <h3 id="previewModalTitle" class="text-lg font-bold text-slate-900">پیش‌نمایش سفارش
                                 #{{ $previewInvoice?->id ?? '' }}</h3>
@@ -1126,8 +1183,8 @@
     <div x-cloak x-data="{ isOpen: @entangle('showSnapModal') }" x-show="isOpen" x-transition.opacity.duration.200ms
         x-trap.inert.noscroll="isOpen" x-on:keydown.esc.window="$wire.call('closeSnapModal')"
         x-on:click.self="$wire.call('closeSnapModal')"
-        class="fixed inset-0 z-30 flex items-end justify-center bg-black/20 p-4 backdrop-blur-md">
-        <div class="w-full max-w-md rounded-t-3xl bg-white p-6 shadow-lg">
+        class="fixed inset-0 z-30 flex items-end justify-center overflow-y-auto bg-black/30 p-3 backdrop-blur-sm sm:items-center sm:p-6">
+        <div class="my-auto max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
             <div class="flex justify-between items-center mb-4">
                 <h2 class="text-lg font-semibold text-gray-900">وارد کردن از اسنپ‌فود</h2>
                 <button type="button" wire:click="closeSnapModal" class="text-gray-500 hover:text-gray-700">

@@ -32,6 +32,4 @@
 
 
 <link rel="stylesheet" href="/assets/css/jalalidatepicker.min.css">
-<link rel="stylesheet" href="/build/assets/app-BVnbn3S0.css">
-
 @vite(['resources/css/app.css', 'resources/js/app.js'])

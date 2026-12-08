@@ -230,9 +230,10 @@ class View extends Component
     //    ----------------------------------------------------
 
 
-    public function showPayment($invoicePayments)
+    public function showPayment(int|array $invoicePayments)
     {
-        $this->invoicePayments = Invoice::where('id', $invoicePayments['id'])->first();
+        $invoiceId = is_array($invoicePayments) ? ($invoicePayments['id'] ?? null) : $invoicePayments;
+        $this->invoicePayments = Invoice::findOrFail($invoiceId);
 
         $this->invoice_price = $this->invoicePayments->total_price -= $this->invoicePayments->paid_amount;
         $this->paid_amount = $this->invoicePayments->paid_amount;
