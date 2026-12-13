@@ -79,6 +79,33 @@
                             </div>
                         @enderror
                     </div>
+                    <div class="w-full sm:col-span-2">
+                        <label for="image"
+                            class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">تصویر محصول</label>
+                        @if ($image)
+                            <img src="{{ $image->temporaryUrl() }}" alt="پیش‌نمایش تصویر محصول"
+                                class="mb-3 h-40 w-40 rounded-lg object-cover">
+                        @elseif ($product->image)
+                            <img src="{{ \Illuminate\Support\Facades\Storage::url($product->image) }}"
+                                alt="{{ $product->name }}" class="mb-3 h-40 w-40 rounded-lg object-cover">
+                        @endif
+                        <input type="file" id="image" wire:model="image" accept="image/*"
+                            class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <div wire:loading wire:target="image" class="mt-1 text-sm text-gray-500">در حال بارگذاری تصویر...</div>
+                        @error('image')
+                            <div class="text-sm text-red-500">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
+                            <input type="checkbox" wire:model="is_available"
+                                class="rounded border-gray-300 text-green-700 focus:ring-green-600">
+                            محصول موجود است و در صفحه اصلی نمایش داده شود
+                        </label>
+                        @error('is_available')
+                            <div class="text-sm text-red-500">{{ $message }}</div>
+                        @enderror
+                    </div>
                     <div class="w-full" x-data="{
                         realValue: '',
                         formatted: $wire.packaging_amount,

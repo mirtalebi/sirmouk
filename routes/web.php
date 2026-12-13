@@ -27,7 +27,13 @@ use App\Models\JournalEntryItem;
 use Illuminate\Support\Facades\DB;
 
 Route::get('/', function () {
-    return view('welcome');
+    $products = Product::query()
+        ->where('is_available', true)
+        ->orderBy('category_id')
+        ->orderBy('name')
+        ->get();
+
+    return view('home', compact('products'));
 })->name('home');
 // Route::get('/', [\App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
@@ -133,51 +139,6 @@ Route::middleware(['auth'])->group(function () {
 
     Volt::route('order', 'order.view')->name('order');
     Volt::route('order/{id}', 'invoice.invoice-payment')->name('order.payment');
-});
-
-Route::get('convert', function () {
-    foreach (Invoice::all() as $invoice) {
-        foreach ($invoice->card as $productId => $quantity) {
-            $product = Product::find($productId);
-            if ($product) {
-                $invoice->products()->attach($productId, [
-                    'quantity' => $quantity,
-                    'unit_price' => $product->price,
-                    'discount_price' => 0,
-                    'tax' => $product->tax * $quantity * $product->price / 100,
-                ]);
-                $invoice->save();
-            }
-        }
-    }
-    return 'DONE';
-});
-
-Route::get('/dev', function () {
-    
-});
-
-Route::get('/cmp', function (Request $request) {
-    // Destination URL
-    $destination = 'https://sirmok.ir';
-
-    // Prepare log line
-    $timestamp = now()->toDateTimeString();
-    $ip        = $request->ip();
-    $campaign  = $request->query('utm', 'unknown');
-
-    $logLine = sprintf(
-        "[%s] IP: %s | Campaign: %s\n",
-        $timestamp,
-        $ip,
-        $campaign
-    );
-
-    // Write to a simple log file
-    file_put_contents(storage_path('campaigns/clicks'.$campaign.'.log'), $logLine, FILE_APPEND);
-
-    // Redirect to the real destination
-    return redirect($destination);
 });
 
 

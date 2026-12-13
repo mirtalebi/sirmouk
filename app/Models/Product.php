@@ -11,6 +11,8 @@ class Product extends Model
         'name',
         'description',
         'price',
+        'image',
+        'is_available',
         'category_id',
         'tax',
         'materials',
@@ -20,6 +22,7 @@ class Product extends Model
 
     protected $casts = [
         'materials' => 'array',
+        'is_available' => 'boolean',
     ];
 
     public function invoices()
